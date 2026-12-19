@@ -99,8 +99,8 @@ fun TopSwipeDrawerLayer(
     var customPatternPath by remember { mutableStateOf(configManager.patternFilePath) }
     // 新增中心图案缩放比例
     var patternScale by remember { mutableFloatStateOf(configManager.patternScale) }
-    fun applyPreset(chicken: Boolean) {
-        configManager.applyPreset(chicken)
+    fun applyPreset(preset: Preset) {
+        configManager.applyPreset(preset)
         emoji = configManager.emoji
         customPatternPath = configManager.patternFilePath
         patternScale = configManager.patternScale
@@ -391,8 +391,15 @@ fun TopSwipeDrawerLayer(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Text(stringResource(R.string.preset), Modifier.weight(1f), Color.White, 18.sp)
-                                Button(onClick = { applyPreset(chicken = false) }) { Text("💗", fontSize = 22.sp) }
-                                Button(onClick = { applyPreset(chicken = true) }) { Text("🐔", fontSize = 22.sp) }
+                                Preset.entries.forEach { preset ->
+                                    Button(
+                                        onClick = { applyPreset(preset) },
+                                        modifier = Modifier.width(56.dp),
+                                        contentPadding = PaddingValues(0.dp)
+                                    ) {
+                                        Text(preset.icon, fontSize = 22.sp)
+                                    }
+                                }
                             }
                         },
                         // 全局设置：全屏，语言

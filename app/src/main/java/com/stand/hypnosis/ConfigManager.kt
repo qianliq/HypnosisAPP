@@ -5,6 +5,12 @@ import android.content.SharedPreferences
 import androidx.core.graphics.toColorInt
 import androidx.core.content.edit
 
+enum class Preset(val icon: String, val ringColor: Int?) {
+    HEART("💗", null),
+    CHICKEN("🐔", "#FFD400".toColorInt()),
+    FIRE("🔥", "#FF3214".toColorInt())
+}
+
 class ConfigManager private constructor(context: Context) {
 
     companion object {
@@ -88,15 +94,15 @@ class ConfigManager private constructor(context: Context) {
         get() = prefs.getFloat(KEY_PATTERN_SCALE, 1.0f) // 默认1.0
         set(value) = prefs.edit { putFloat(KEY_PATTERN_SCALE, value) }
 
-    fun applyPreset(chicken: Boolean) {
+    fun applyPreset(preset: Preset) {
         prefs.edit {
             remove(KEY_PATTERN_FILE_PATH)
             remove("alternate_color")
             remove(KEY_BG_COLOR)
             remove(KEY_PATTERN_SCALE)
-            if (chicken) {
-                putString("center_emoji", "🐔")
-                putInt(KEY_RING_COLOR, "#FFD400".toColorInt())
+            if (preset.ringColor != null) {
+                putString("center_emoji", preset.icon)
+                putInt(KEY_RING_COLOR, preset.ringColor)
             } else {
                 remove("center_emoji")
                 remove(KEY_RING_COLOR)
