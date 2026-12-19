@@ -4,7 +4,7 @@
     <string name="swipe_hint">下滑打开，上滑关闭，下方左右按钮翻页</string>
     <string name="heart_animation">心跳动画</string>
     <string name="full_screen">全屏</string>
-    <string name="animation_color">动画颜色</string>
+    <string name="animation_color">外圈颜色</string>
     <string name="background_color">背景颜色</string>
     <string name="heart_outer_fill_color">爱心中心色</string>
     <string name="heart_outer_stroke_color">爱心外描边</string>
@@ -34,4 +34,9 @@
     <string name="center_settings">中心设置</string>
     <string name="left">左</string>
     <string name="right">右</string>
+    <string name="alternate_rings">双色交替</string>
+    <string name="second_color">第二种颜色</string>
+    <string name="center_emoji">中心 Emoji</string>
+    <string name="emoji_hint">输入或粘贴一个 Emoji</string>
+    <string name="preset">预设</string>
 </resources>

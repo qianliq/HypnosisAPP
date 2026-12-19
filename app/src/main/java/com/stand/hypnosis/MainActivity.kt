@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var isFullScreen by mutableStateOf(true)
+    private var emoji by mutableStateOf("")
+    private var alternateColor by mutableStateOf<Int?>(null)
     private var ringColor by mutableIntStateOf("#EF36CD".toColorInt())
     private var bgColor by mutableIntStateOf("#FFFFFF".toColorInt())
     private var language by mutableIntStateOf(0) // 新增语言状态
@@ -55,13 +57,14 @@ class MainActivity : ComponentActivity() {
                         contentAlignment = Alignment.Center
                     ) {
                         // 修改点1：将圆环动画改为Compose实现，并放在heart下面
-                        RingAnimation(color=Color(ringColor))
+                        RingAnimation(color = Color(ringColor), alternateColor = alternateColor?.let { Color(it) })
                         if(patternScale > 0){
                             BeatingHeart(
                                 beating = isBeating,
                                 outerFillColor = Color(heartOuterFillColor),
                                 outerStrokeColor = Color(heartOuterStrokeColor),
                                 innerStrokeColor = Color(heartInnerStrokeColor),
+                                emoji = emoji,
                                 customImagePath = patternFilePath,
                                 scale = patternScale // 设置中心图案缩放比例
                             )
@@ -77,6 +80,8 @@ class MainActivity : ComponentActivity() {
                             // 更新所有状态
                             isBeating = configManager.isBeating
                             bgColor = configManager.bgColor
+                            emoji = configManager.emoji
+                            alternateColor = configManager.alternateColor
                             ringColor = configManager.ringColor
                             language = configManager.language
                             heartOuterFillColor = configManager.heartOuterFillColor
@@ -108,6 +113,8 @@ class MainActivity : ComponentActivity() {
         // 从持久化配置加载初始值
         lifecycleScope.launch {
             isBeating = configManager.isBeating
+            emoji = configManager.emoji
+            alternateColor = configManager.alternateColor
             ringColor = configManager.ringColor
             bgColor = configManager.bgColor
             isFullScreen = configManager.isFullScreen

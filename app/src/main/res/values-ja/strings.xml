@@ -5,7 +5,7 @@
     <string name="swipe_hint">下にスワイプして開く、上にスワイプして閉じる、下の左右のボタンでページめくり</string>
     <string name="heart_animation">ハートアニメーション</string>
     <string name="full_screen">フルスクリーン</string>
-    <string name="animation_color">リングカラー</string>
+    <string name="animation_color">リングの色</string>
     <string name="background_color">背景色</string>
     <string name="heart_outer_fill_color">ハートの外側の塗り</string>
     <string name="heart_outer_stroke_color">ハートの外側の線</string>
@@ -35,4 +35,9 @@
     <string name="center_settings">中央設定</string>
     <string name="left">左</string>
     <string name="right">右</string>
+    <string name="alternate_rings">2色を交互に表示</string>
+    <string name="second_color">2色目</string>
+    <string name="center_emoji">中央の絵文字</string>
+    <string name="emoji_hint">絵文字を1つ入力</string>
+    <string name="preset">プリセット</string>
 </resources>

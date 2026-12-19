@@ -74,6 +74,17 @@ fun TopSwipeDrawerLayer(
     // 使用 mutableStateOf 来管理配置状态
     var isBeating by remember { mutableStateOf(configManager.isBeating) }
     var isFullScreen by remember { mutableStateOf(configManager.isFullScreen) }
+    var emoji by remember { mutableStateOf(configManager.emoji) }
+    var alternateColor by remember { mutableStateOf(configManager.alternateColor) }
+    var editEmoji by remember { mutableStateOf(false) }
+    var editAlternate by remember { mutableStateOf(false) }
+
+    fun setAlternate(value: Int?) {
+        alternateColor = value
+        configManager.alternateColor = value
+        onConfigUpdate?.invoke()
+    }
+
     var ringColor by remember { mutableIntStateOf(configManager.ringColor) }
     var bgColor by remember { mutableIntStateOf(configManager.bgColor) }
     // 新增Heart颜色配置
@@ -88,6 +99,20 @@ fun TopSwipeDrawerLayer(
     var customPatternPath by remember { mutableStateOf(configManager.patternFilePath) }
     // 新增中心图案缩放比例
     var patternScale by remember { mutableFloatStateOf(configManager.patternScale) }
+    fun applyPreset(chicken: Boolean) {
+        configManager.applyPreset(chicken)
+        emoji = configManager.emoji
+        customPatternPath = configManager.patternFilePath
+        patternScale = configManager.patternScale
+        alternateColor = configManager.alternateColor
+        ringColor = configManager.ringColor
+        bgColor = configManager.bgColor
+        heartOuterFillColor = configManager.heartOuterFillColor
+        heartOuterStrokeColor = configManager.heartOuterStrokeColor
+        heartInnerStrokeColor = configManager.heartInnerStrokeColor
+        onConfigUpdate?.invoke()
+    }
+
     // 文件选择启动器
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -106,6 +131,8 @@ fun TopSwipeDrawerLayer(
                     }
 
                     // 更新配置
+                    emoji = ""
+                    configManager.emoji = ""
                     configManager.patternFilePath = outputFile.absolutePath
                     customPatternPath = outputFile.absolutePath
                     onConfigUpdate?.invoke()
@@ -357,6 +384,17 @@ fun TopSwipeDrawerLayer(
                     // 为每个配置项添加依次进入动画
                     // 将设置项按页分组
                     val page0Items = listOf<@Composable () -> Unit>(
+                        {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(stringResource(R.string.preset), Modifier.weight(1f), Color.White, 18.sp)
+                                Button(onClick = { applyPreset(chicken = false) }) { Text("💗", fontSize = 22.sp) }
+                                Button(onClick = { applyPreset(chicken = true) }) { Text("🐔", fontSize = 22.sp) }
+                            }
+                        },
                         // 全局设置：全屏，语言
                         {
                             SwitchSettingItem(
@@ -412,6 +450,18 @@ fun TopSwipeDrawerLayer(
                             )
                         },
                         {
+                            SwitchSettingItem(
+                                title = stringResource(R.string.alternate_rings),
+                                checked = alternateColor != null,
+                                onCheckedChange = { setAlternate(if (it) ringColor xor 0x00FFFFFF else null) }
+                            )
+                        },
+                        {
+                            alternateColor?.let {
+                                ColorSettingItem(stringResource(R.string.second_color), it) { editAlternate = true }
+                            }
+                        },
+                        {
                             ColorSettingItem(
                                 title = stringResource(R.string.background_color),
                                 color = bgColor,
@@ -420,7 +470,16 @@ fun TopSwipeDrawerLayer(
                     )
 
                     val page2Items = listOf<@Composable () -> Unit>(
-                        // 中心设置：选择图案，中心色，外描边，内描边
+                        {
+                            Row(
+                                Modifier.fillMaxWidth().height(50.dp).clickable { editEmoji = true }
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(stringResource(R.string.center_emoji), Modifier.weight(1f), Color.White, 18.sp)
+                                Text(emoji.ifEmpty { stringResource(R.string.not_selected) }, color = Color.White)
+                            }
+                        },
                         {
                             Row(modifier = Modifier
                                 .fillMaxWidth()
@@ -470,7 +529,7 @@ fun TopSwipeDrawerLayer(
                         },
                         // 条件显示Heart颜色配置项（仅当没有自定义图案时）
                         {
-                            if (customPatternPath == null) {
+                            if (customPatternPath == null && emoji.isEmpty()) {
                                 ColorSettingItem(
                                     title = stringResource(R.string.heart_outer_fill_color),
                                     color = heartOuterFillColor,
@@ -479,7 +538,7 @@ fun TopSwipeDrawerLayer(
                             }
                         },
                         {
-                            if (customPatternPath == null) {
+                            if (customPatternPath == null && emoji.isEmpty()) {
                                 ColorSettingItem(
                                     title = stringResource(R.string.heart_outer_stroke_color),
                                     color = heartOuterStrokeColor,
@@ -487,7 +546,7 @@ fun TopSwipeDrawerLayer(
                             }
                         },
                         {
-                            if (customPatternPath == null) {
+                            if (customPatternPath == null && emoji.isEmpty()) {
                                 ColorSettingItem(
                                     title = stringResource(R.string.heart_inner_stroke_color),
                                     color = heartInnerStrokeColor,
@@ -506,6 +565,8 @@ fun TopSwipeDrawerLayer(
                                     onClick = {
                                         // 重置所有配置
                                         configManager.resetToDefault()
+                                        emoji = ""
+                                        alternateColor = null
 
                                         // 更新UI状态
                                         updateIsBeating(configManager.isBeating)
@@ -577,6 +638,60 @@ fun TopSwipeDrawerLayer(
             }
 
             // 颜色选择器对话框
+            if (editAlternate) {
+                ColorPickerDialog(
+                    currentColor = alternateColor ?: ringColor,
+                    onColorSelected = { setAlternate(it); editAlternate = false },
+                    onDismiss = { editAlternate = false }
+                )
+            }
+
+            if (editEmoji) {
+                var draft by remember { mutableStateOf(emoji) }
+                val iconText = draft.trim()
+                val valid = remember(iconText) {
+                    iconText.isEmpty() || android.icu.text.BreakIterator.getCharacterInstance().run {
+                        setText(iconText)
+                        next() == iconText.length
+                    }
+                }
+                AlertDialog(
+                    onDismissRequest = { editEmoji = false },
+                    title = { Text(stringResource(R.string.center_emoji)) },
+                    text = {
+                        Column {
+                            androidx.compose.material3.OutlinedTextField(
+                                value = draft,
+                                isError = !valid,
+                                onValueChange = { draft = it },
+                                singleLine = true,
+                                placeholder = { Text(stringResource(R.string.emoji_hint)) },
+                                trailingIcon = {
+                                    TextButton(onClick = { draft = "" }) { Text(stringResource(R.string.clear)) }
+                                }
+                            )
+                            Row(Modifier.fillMaxWidth()) {
+                                listOf("💜", "🌀", "🌙", "🌸", "⭐").forEach { icon ->
+                                    Text(icon, Modifier.weight(1f).clickable { draft = icon }
+                                        .padding(vertical = 12.dp), fontSize = 24.sp)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(enabled = valid, onClick = {
+                            emoji = iconText
+                            configManager.emoji = emoji
+                            if (emoji.isNotEmpty()) updatePatternPath(null) else onConfigUpdate?.invoke()
+                            editEmoji = false
+                        }) { Text(stringResource(R.string.confirm)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { editEmoji = false }) { Text(stringResource(R.string.cancel)) }
+                    }
+                )
+            }
+
             if (showRingColorPicker) {
                 ColorPickerDialog(
                     currentColor = ringColor,

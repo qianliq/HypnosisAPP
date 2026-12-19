@@ -5,7 +5,7 @@
     <string name="swipe_hint">Swipe down to open, swipe up to close, use the buttons at the bottom to turn pages</string>
     <string name="heart_animation">Heart Animation</string>
     <string name="full_screen">Full Screen</string>
-    <string name="animation_color">Ring Color</string>
+    <string name="animation_color">Ring color</string>
     <string name="background_color">Background Color</string>
     <string name="heart_outer_fill_color">Heart Outer Fill</string>
     <string name="heart_outer_stroke_color">Heart Outer Stroke</string>
@@ -35,4 +35,9 @@
     <string name="center_settings">Center Settings</string>
     <string name="left">Left</string>
     <string name="right">Right</string>
+    <string name="alternate_rings">Alternate colors</string>
+    <string name="second_color">Second color</string>
+    <string name="center_emoji">Center emoji</string>
+    <string name="emoji_hint">Enter one emoji</string>
+    <string name="preset">Presets</string>
 </resources>

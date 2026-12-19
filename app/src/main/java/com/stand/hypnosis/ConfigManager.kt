@@ -41,6 +41,16 @@ class ConfigManager private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_IS_FULL_SCREEN, true)
         set(value) = prefs.edit { putBoolean(KEY_IS_FULL_SCREEN, value) }
 
+    var emoji: String
+        get() = prefs.getString("center_emoji", "").orEmpty()
+        set(value) = prefs.edit { putString("center_emoji", value) }
+
+    var alternateColor: Int?
+        get() = if (prefs.contains("alternate_color")) prefs.getInt("alternate_color", 0) else null
+        set(value) = prefs.edit {
+            if (value == null) remove("alternate_color") else putInt("alternate_color", value)
+        }
+
     var ringColor: Int
         get() = prefs.getInt(KEY_RING_COLOR, "#EF36CD".toColorInt())
         set(value) = prefs.edit { putInt(KEY_RING_COLOR, value) }
@@ -77,6 +87,25 @@ class ConfigManager private constructor(context: Context) {
     var patternScale: Float
         get() = prefs.getFloat(KEY_PATTERN_SCALE, 1.0f) // 默认1.0
         set(value) = prefs.edit { putFloat(KEY_PATTERN_SCALE, value) }
+
+    fun applyPreset(chicken: Boolean) {
+        prefs.edit {
+            remove(KEY_PATTERN_FILE_PATH)
+            remove("alternate_color")
+            remove(KEY_BG_COLOR)
+            remove(KEY_PATTERN_SCALE)
+            if (chicken) {
+                putString("center_emoji", "🐔")
+                putInt(KEY_RING_COLOR, "#FFD400".toColorInt())
+            } else {
+                remove("center_emoji")
+                remove(KEY_RING_COLOR)
+                remove(KEY_HEART_OUTER_FILL_COLOR)
+                remove(KEY_HEART_OUTER_STROKE_COLOR)
+                remove(KEY_HEART_INNER_STROKE_COLOR)
+            }
+        }
+    }
 
     // 重置为默认值
     fun resetToDefault() {

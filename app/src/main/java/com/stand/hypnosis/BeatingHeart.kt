@@ -31,6 +31,7 @@ fun BeatingHeart(
     outerFillColor: Color,
     outerStrokeColor: Color,
     innerStrokeColor: Color,
+    emoji: String = "",
     customImagePath: String? = null,
     scale: Float = 1.0f, // 新增缩放比例参数
     @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
@@ -97,7 +98,17 @@ fun BeatingHeart(
             .scale(scale * beatingScale),
         contentAlignment = Alignment.Center
     ) {
-        if (customImagePath != null && customImagePath.isNotEmpty()) {
+        if (emoji.isNotBlank()) {
+            androidx.compose.foundation.layout.BoxWithConstraints {
+                val size = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    (maxWidth * 0.76f).toSp()
+                }
+                androidx.compose.material3.Text(
+                    text = emoji, fontSize = size, lineHeight = size,
+                    maxLines = 1, softWrap = false
+                )
+            }
+        } else if (customImagePath != null && customImagePath.isNotEmpty()) {
             // 使用 Coil 加载自定义图片
             AsyncImage(
                 model = ImageRequest.Builder(context)

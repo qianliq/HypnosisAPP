@@ -22,6 +22,7 @@ import kotlinx.coroutines.delay
 fun RingAnimation(
     modifier: Modifier = Modifier,
     color: Color,
+    alternateColor: Color? = null,
     isActive: Boolean = true
 ) {
     val density = LocalDensity.current
@@ -46,7 +47,7 @@ fun RingAnimation(
         }
 
         // 主动画循环
-        LaunchedEffect(isActive, maxRadius, color) {
+        LaunchedEffect(isActive, maxRadius) {
             if (!isActive || maxRadius <= 0f) return@LaunchedEffect
 
             // 预创建10个有进度的圆环
@@ -60,7 +61,7 @@ fun RingAnimation(
 
                 initialRings.add(
                     RingData(
-                        id = i.toLong(),
+                        id = (totalCircles - 1 - i).toLong(),
                         radius = initialRadius,
                         strokeWidth = baseStroke * (1 + initialRadius / maxRadius),
                         startTime = System.currentTimeMillis() - (2000 - remainingDuration)
@@ -118,7 +119,7 @@ fun RingAnimation(
         Canvas(modifier = Modifier.fillMaxSize()) {
             rings.forEach { ring ->
                 drawCircle(
-                    color = color,
+                    color = if (ring.id % 2L == 0L) color else alternateColor ?: color,
                     radius = ring.radius,
                     center = Offset(centerX, centerY),
                     style = Stroke(width = ring.strokeWidth)
