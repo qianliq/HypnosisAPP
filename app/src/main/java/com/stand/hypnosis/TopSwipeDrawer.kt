@@ -689,7 +689,17 @@ fun TopSwipeDrawerLayer(
                         TextButton(enabled = valid, onClick = {
                             emoji = iconText
                             configManager.emoji = emoji
-                            if (emoji.isNotEmpty()) updatePatternPath(null) else onConfigUpdate?.invoke()
+                            if (emoji.isNotEmpty()) {
+                                ringColor = emojiThemeColor(emoji)
+                                bgColor = android.graphics.Color.WHITE
+                                alternateColor = null
+                                configManager.ringColor = ringColor
+                                configManager.bgColor = bgColor
+                                configManager.alternateColor = null
+                                updatePatternPath(null)
+                            } else {
+                                onConfigUpdate?.invoke()
+                            }
                             editEmoji = false
                         }) { Text(stringResource(R.string.confirm)) }
                     },
