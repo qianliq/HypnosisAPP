@@ -388,13 +388,13 @@ fun TopSwipeDrawerLayer(
                             Row(
                                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(stringResource(R.string.preset), Modifier.weight(1f), Color.White, 18.sp)
+                                Text(stringResource(R.string.preset), Modifier.weight(1.6f), Color.White, 18.sp)
                                 Preset.entries.forEach { preset ->
                                     Button(
                                         onClick = { applyPreset(preset) },
-                                        modifier = Modifier.width(56.dp),
+                                        modifier = Modifier.weight(1f),
                                         contentPadding = PaddingValues(0.dp)
                                     ) {
                                         Text(preset.icon, fontSize = 22.sp)

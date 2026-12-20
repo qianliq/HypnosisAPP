@@ -8,7 +8,8 @@ import androidx.core.content.edit
 enum class Preset(val icon: String, val ringColor: Int?) {
     HEART("💗", null),
     CHICKEN("🐔", "#FFD400".toColorInt()),
-    FIRE("🔥", "#FF3214".toColorInt())
+    FIRE("🔥", "#FF3214".toColorInt()),
+    PIG("🐷", "#FF91B5".toColorInt())
 }
 
 class ConfigManager private constructor(context: Context) {
